@@ -16,20 +16,24 @@ jobs:
           Start-Sleep -Seconds 5
 
       - name: Set Password & Show AnyDesk ID
-        shell: cmd
+        shell: pwsh
         env:
           ANYDESK_PASS: ${{ secrets.ANYDESK_PASS }}
         run: |
-          if "%ANYDESK_PASS%"=="" (
-            echo ERROR: ANYDESK_PASS secret is empty!
-            exit /b 1
-          )
-          timeout /t 10 /nobreak >nul
-          echo %ANYDESK_PASS%| "C:\AnyDesk\AnyDesk.exe" --set-password
-          echo ===============================
-          echo AnyDesk ID:
-          "C:\AnyDesk\AnyDesk.exe" --get-id
-          echo ===============================
+          if ([string]::IsNullOrWhiteSpace($env:ANYDESK_PASS)) {
+            Write-Host "ERROR: ANYDESK_PASS secret is empty!"
+            exit 1
+          }
+          Stop-Service AnyDesk -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          Start-Service AnyDesk -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 5
+          $env:ANYDESK_PASS | & "C:\AnyDesk\AnyDesk.exe" --set-password
+          Write-Host "Set-Password Exit Code: $LASTEXITCODE"
+          Write-Host "==============================="
+          $id = & "C:\AnyDesk\AnyDesk.exe" --get-id
+          Write-Host "AnyDesk ID: $id"
+          Write-Host "==============================="
 
       - name: Keep Alive (Time Counter)
         shell: pwsh
