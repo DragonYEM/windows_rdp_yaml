@@ -20,7 +20,12 @@ jobs:
         env:
           ANYDESK_PASS: ${{ secrets.ANYDESK_PASS }}
         run: |
-          echo %ANYDESK_PASS% | "C:\AnyDesk\AnyDesk.exe" --set-password
+          if "%ANYDESK_PASS%"=="" (
+            echo ERROR: ANYDESK_PASS secret is empty!
+            exit /b 1
+          )
+          timeout /t 10 /nobreak >nul
+          echo %ANYDESK_PASS%| "C:\AnyDesk\AnyDesk.exe" --set-password
           echo ===============================
           echo AnyDesk ID:
           "C:\AnyDesk\AnyDesk.exe" --get-id
