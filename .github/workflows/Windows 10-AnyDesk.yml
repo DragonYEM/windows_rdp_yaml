@@ -1,0 +1,35 @@
+name: Windows 10 - AnyDesk
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Start Building...
+    runs-on: windows-latest
+    steps:
+      - name: Downloading & Installing AnyDesk
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://download.anydesk.com/AnyDesk.exe" -OutFile "AnyDesk.exe"
+          Start-Process -FilePath ".\AnyDesk.exe" -ArgumentList "--install C:\AnyDesk --start-with-win --silent" -Wait
+          Start-Sleep -Seconds 5
+
+      - name: Set Password & Show AnyDesk ID
+        shell: cmd
+        env:
+          ANYDESK_PASS: ${{ secrets.ANYDESK_PASS }}
+        run: |
+          echo %ANYDESK_PASS% | "C:\AnyDesk\AnyDesk.exe" --set-password
+          echo ===============================
+          echo AnyDesk ID:
+          "C:\AnyDesk\AnyDesk.exe" --get-id
+          echo ===============================
+
+      - name: Keep Alive (Time Counter)
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 350; $i++) {
+            Write-Host "Running... Minute $i"
+            Start-Sleep -Seconds 60
+          }
